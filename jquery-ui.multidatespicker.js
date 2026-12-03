@@ -175,7 +175,7 @@
               !(
                 isDisabledCalendar ||
                 isDisabledDate ||
-                (areAllSelected && !bsdReturn[1])
+                (areAllSelected && !gotThisDate)
               );
             return bsdReturn;
           },

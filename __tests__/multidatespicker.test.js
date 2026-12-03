@@ -812,3 +812,51 @@ describe("destroy", function () {
     expect($input.datepicker("getDate")).toBeNull();
   });
 });
+
+describe("beforeShowDay with maxPicks", function () {
+  let $input;
+
+  function isSelectable(date) {
+    return $input
+      .datepicker("option", "beforeShowDay")
+      .call($input[0], date)[0];
+  }
+
+  beforeEach(function () {
+    document.body.innerHTML = '<input id="datepicker">';
+    $input = $("#datepicker");
+    $input.multiDatesPicker({
+      maxPicks: 1,
+      addDates: ["10/10/2024"],
+      beforeShowDay: function (date) {
+        // colors some days, like in #222
+        return date.getDate() === 12 ? [true, "blue"] : [true, ""];
+      },
+    });
+  });
+
+  it("should keep the picked date selectable so it can be deselected", function () {
+    expect(isSelectable(new Date(2024, 9, 10))).toBe(true);
+  });
+
+  it("should not allow picking more dates once maxPicks is reached", function () {
+    expect(isSelectable(new Date(2024, 9, 11))).toBe(false);
+  });
+
+  it("should not allow picking a date with a custom class once maxPicks is reached", function () {
+    expect(isSelectable(new Date(2024, 9, 12))).toBe(false);
+  });
+
+  it("should allow picking dates with a custom class while below maxPicks", function () {
+    $input.multiDatesPicker("resetDates");
+    expect(isSelectable(new Date(2024, 9, 11))).toBe(true);
+    expect(isSelectable(new Date(2024, 9, 12))).toBe(true);
+  });
+
+  it("should keep the custom class on the returned value", function () {
+    const result = $input
+      .datepicker("option", "beforeShowDay")
+      .call($input[0], new Date(2024, 9, 12));
+    expect(result[1]).toBe("blue");
+  });
+});
